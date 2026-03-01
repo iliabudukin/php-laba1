@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # Веб-сервер с PHP
+  php-apache:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: php-lab1
+    ports:
+      - "8080:80"  # Локальный порт 8080 -> контейнер
+    volumes:
+      - ./www:/var/www/html  # Твои PHP-файлы будут здесь
+    depends_on:
+      - mysql
+
+  # База данных MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-lab1
+    ports:
+      - "3307:3306"  # Локальный порт 3307 -> MySQL в контейнере
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: lab_db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user123
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # phpMyAdmin для удобного управления БД
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin-lab1
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: user
+      PMA_PASSWORD: user123
+    depends_on:
+      - mysql
+
+# Том для хранения данных MySQL
+volumes:
+  mysql_data:
